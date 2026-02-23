@@ -79,7 +79,7 @@ This file documents the SQL statements in `EXP.sql`, describing the schema, samp
   SELECT * FROM DEPARTMENT;
   ```
 
-- **Display all employees**
+- **Display all employeess**
 
   ```sql
   SELECT * FROM EMPLOYEE;
