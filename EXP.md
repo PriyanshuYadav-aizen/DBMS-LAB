@@ -1,6 +1,23 @@
-### EXP.sql Documentation
+### DBMS Lab – EXP.sql Documentation
 
-This file documents the SQL statements in `EXP.sql`, describing the schema, sample data, and query sets (EXP1–EXP5/6).
+This file documents the SQL statements in `EXP.sql`, describing the schema, sample data, and experiment query sets (EXP1–EXP6).  
+Use it as the main reference for your DBMS lab report or viva.
+
+---
+
+### How to Run the Script
+
+- **Environment**: MySQL or MariaDB (functions like `IFNULL`, `LENGTH`, `DATE_FORMAT`, `TIMESTAMPDIFF` are used).
+- **Steps**:
+  1. Open any MySQL client (CLI, Workbench, XAMPP shell, etc.).
+  2. Make sure the server is running.
+  3. Execute the script:
+
+     ```sql
+     SOURCE path/to/EXP.sql;
+     ```
+
+     Or copy-paste sections from `EXP.sql` in order (schema + inserts, then EXP1–EXP6).
 
 ---
 
