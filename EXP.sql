@@ -268,7 +268,10 @@ SELECT TIMESTAMPDIFF(MONTH, '2004-08-18', CURDATE()) AS Age_in_months;
 
 SELECT DATE_FORMAT(CURDATE(), '%D %M %W %Y');
 
--- ques 5 6
+-- ques 5
+SELECT * FROM EMPLOYEE;
+
+-- ques 6
 SELECT ENAME,
   CONCAT(ENAME, ' has joined the company on ', 
     DATE_FORMAT(HIREDATE, '%W %D %M')
@@ -293,8 +296,8 @@ WHERE MONTH(HIREDATE) = 12;
 
 -- ques 11
 
--- SELECT * FROM EMPLOYEE
--- WHERE LEFT(YEAR(HIREDATE), 2) - RIGHT(SAL, 2) = 0;
+SELECT * FROM EMPLOYEE
+WHERE LEFT(YEAR(HIREDATE), 2) - RIGHT(SAL, 2) = 0;
 
 -- ques 12 
 
@@ -320,6 +323,528 @@ WHERE DAY(HIREDATE) < 15;
 SELECT EMPNO, ENAME, HIREDATE, DEPTNO
 FROM EMPLOYEE
 WHERE DAY(HIREDATE) = DEPTNO;
+
+-- exp 7
+
+-- Ques 1
+SELECT DATEDIFF(MAKEDATE(YEAR(CURDATE()), 366), CURDATE()) AS Days_Remaining_In_Year;
+
+-- QUES 2
+SELECT 
+  MAX(SAL) AS Highest_Salary,
+  MIN(SAL) AS Lowest_Salary,
+  MAX(SAL) - MIN(SAL) AS Salary_Difference
+FROM EMPLOYEE;
+
+-- QUES 3
+SELECT EMPNO, ENAME, SAL, COMM
+FROM EMPLOYEE
+WHERE COMM > (SAL * 0.25);
+
+-- QUES 4
+SELECT * ,
+  CONCAT('$', SAL) AS SALARY_IN_DOLLARS
+FROM EMPLOYEE;
+
+-- QUES 5
+SELECT 
+  JOB,
+  SUM(CASE WHEN DEPTNO = 10 THEN SAL ELSE 0 END) AS SALARY_DEPT10,
+  SUM(CASE WHEN DEPTNO = 20 THEN SAL ELSE 0 END) AS SALARY_DEPT20,
+  SUM(CASE WHEN DEPTNO = 30 THEN SAL ELSE 0 END) AS SALARY_DEPT30,
+  SUM(CASE WHEN DEPTNO = 40 THEN SAL ELSE 0 END) AS SALARY_DEPT40,
+  SUM(SAL) AS TOTAL_SALARY
+FROM EMPLOYEE
+GROUP BY JOB;
+
+-- QUES 6
+
+SELECT
+  COUNT(*) AS Total_Employees,
+  SUM(CASE WHEN YEAR(HIREDATE) = 1980 THEN 1 ELSE 0 END) AS Hired_in_1980,
+  SUM(CASE WHEN YEAR(HIREDATE) = 1981 THEN 1 ELSE 0 END) AS Hired_in_1981,
+  SUM(CASE WHEN YEAR(HIREDATE) = 1982 THEN 1 ELSE 0 END) AS Hired_in_1982,
+  SUM(CASE WHEN YEAR(HIREDATE) = 1983 THEN 1 ELSE 0 END) AS Hired_in_1983
+FROM EMPLOYEE;
+
+-- QUES 7
+
+-- QUES 7
+-- Query to get the last Sunday of any month (example: current month)
+SELECT DATE_SUB(LAST_DAY(CURDATE()), INTERVAL (WEEKDAY(LAST_DAY(CURDATE())) + 1) % 7 DAY) AS Last_Sunday_Of_Month;
+
+-- QUES 8
+
+SELECT DEPTNO, COUNT(*) AS Total_Employees
+FROM EMPLOYEE
+GROUP BY DEPTNO;
+
+-- QUES 9
+SELECT JOB, COUNT(*) AS Total_Employees
+FROM EMPLOYEE
+GROUP BY JOB;
+
+-- QUES 10
+
+SELECT DEPTNO, SUM(SAL) AS Total_Salary
+FROM EMPLOYEE
+GROUP BY DEPTNO;
+
+-- EXP 8
+-- add this first 
+CREATE TABLE GRADE (
+  GRADE INT PRIMARY KEY,
+  LOSAL DECIMAL(10,2),
+  HISAL DECIMAL(10,2)
+);
+
+INSERT INTO GRADE VALUES
+(1, 700, 1200),
+(2, 1201, 1400),
+(3, 1401, 2000),
+(4, 2001, 3000),
+(5, 3001, 9999);
+
+-- QUES 1: Display all employees with their dept name.
+SELECT E.EMPNO, E.ENAME, E.JOB, E.SAL, D.DNAME AS DEPARTMENT_NAME
+FROM EMPLOYEE E
+JOIN DEPARTMENT D ON E.DEPTNO = D.DEPTNO;
+
+-- QUES 2: Display those employees whose manager name is Jones, and also display their manager name.
+SELECT E.EMPNO, E.ENAME, E.JOB, M.ENAME AS MANAGER_NAME
+FROM EMPLOYEE E
+JOIN EMPLOYEE M ON E.MGR = M.EMPNO
+WHERE M.ENAME = 'JONES';
+
+-- QUES 3: Display employee name, his job, his dept name, his manager name, his grade and make out of an under department wise.
+-- (Assuming a GRADE table exists. If not, this is a placeholder for GRADE logic.)
+SELECT E.ENAME, E.JOB, D.DNAME AS DEPT_NAME, M.ENAME AS MANAGER_NAME, G.GRADE
+FROM EMPLOYEE E
+JOIN DEPARTMENT D ON E.DEPTNO = D.DEPTNO
+LEFT JOIN EMPLOYEE M ON E.MGR = M.EMPNO
+LEFT JOIN GRADE G ON E.SAL BETWEEN G.LOSAL AND G.HISAL
+ORDER BY D.DNAME;
+
+-- QUES 4: List out all the employees name, job, and salary grade and department name for everyone in the company except ‘clerk’. Sort on salary display the highest salary.
+SELECT E.ENAME, E.JOB, G.GRADE, D.DNAME AS DEPT_NAME, E.SAL
+FROM EMPLOYEE E
+JOIN DEPARTMENT D ON E.DEPTNO = D.DEPTNO
+LEFT JOIN GRADE G ON E.SAL BETWEEN G.LOSAL AND G.HISAL
+WHERE E.JOB <> 'CLERK'
+ORDER BY E.SAL DESC;
+
+-- QUES 5: Display employee name, his job and his manager. Display also employees who are without manager.
+SELECT E.ENAME, E.JOB, COALESCE(M.ENAME, 'No Manager') AS MANAGER_NAME
+FROM EMPLOYEE E
+LEFT JOIN EMPLOYEE M ON E.MGR = M.EMPNO;
+
+-- QUES 6: List the employee name, job, annual salary, deptno, dept name and grade who earn 36000 a year or who are not clerks.
+SELECT E.ENAME, E.JOB, (E.SAL*12) AS ANNUAL_SALARY, E.DEPTNO, D.DNAME, G.GRADE
+FROM EMPLOYEE E
+JOIN DEPARTMENT D ON E.DEPTNO = D.DEPTNO
+LEFT JOIN GRADE G ON E.SAL BETWEEN G.LOSAL AND G.HISAL
+WHERE (E.SAL*12) >= 36000 OR E.JOB <> 'CLERK';
+
+-- QUES 7: List ename, job, annual sal, deptno, dname and grade who earn 30000 per year and who are not clerks.
+SELECT E.ENAME, E.JOB, (E.SAL*12) AS ANNUAL_SALARY, E.DEPTNO, D.DNAME, G.GRADE
+FROM EMPLOYEE E
+JOIN DEPARTMENT D ON E.DEPTNO = D.DEPTNO
+LEFT JOIN GRADE G ON E.SAL BETWEEN G.LOSAL AND G.HISAL
+WHERE (E.SAL*12) = 30000 AND E.JOB <> 'CLERK';
+
+-- QUES 8: List out all employees by name and number along with their manager’s name and number also display ‘no manager’ who has no manager.
+SELECT E.ENAME AS EMPLOYEE_NAME, E.EMPNO AS EMPLOYEE_NO,
+  COALESCE(M.ENAME, 'No Manager') AS MANAGER_NAME,
+  COALESCE(M.EMPNO, 'No Manager') AS MANAGER_NO
+FROM EMPLOYEE E
+LEFT JOIN EMPLOYEE M ON E.MGR = M.EMPNO;
+
+-- QUES 9: Select dept name, dept no and sum of sal
+SELECT D.DNAME, D.DEPTNO, SUM(E.SAL) AS TOTAL_SALARY
+FROM EMPLOYEE E
+JOIN DEPARTMENT D ON E.DEPTNO = D.DEPTNO
+GROUP BY D.DNAME, D.DEPTNO;
+
+-- QUES 10: Display employee number, name and location of the department in which he is working
+-- (Assuming DEPARTMENT table has a LOCATION column. If not, this is a placeholder.)
+-- add this first 
+ALTER TABLE DEPARTMENT ADD LOCATION VARCHAR(30);
+
+UPDATE DEPARTMENT SET LOCATION = 'NEW YORK' WHERE DEPTNO = 10;
+UPDATE DEPARTMENT SET LOCATION = 'DALLAS' WHERE DEPTNO = 20;
+UPDATE DEPARTMENT SET LOCATION = 'CHICAGO' WHERE DEPTNO = 30;
+UPDATE DEPARTMENT SET LOCATION = 'BOSTON' WHERE DEPTNO = 40;
+
+SELECT E.EMPNO, E.ENAME, D.LOCATION
+FROM EMPLOYEE E
+JOIN DEPARTMENT D ON E.DEPTNO = D.DEPTNO;
+
+-- QUES 11: Display employee name and department name for each employee
+SELECT E.ENAME, D.DNAME AS DEPARTMENT_NAME
+FROM EMPLOYEE E
+JOIN DEPARTMENT D ON E.DEPTNO = D.DEPTNO;
+
+-- EXP 9
+
+-- 1. Display the name of the employee who earns the highest salary.
+SELECT EMPNO, ENAME
+FROM EMPLOYEE
+WHERE SAL = (SELECT MAX(SAL) FROM EMPLOYEE);
+
+-- 2. Display the employee number and name of employee working as clerk and earning highest salary among clerks.
+SELECT EMPNO, ENAME, JOB, SAL
+FROM EMPLOYEE
+WHERE JOB = 'CLERK'
+  AND SAL = (SELECT MAX(SAL) FROM EMPLOYEE WHERE JOB = 'CLERK');
+
+-- 3. Display the names of the salesman who earns a salary more than the highest salary of clerk.
+SELECT ENAME, JOB
+FROM EMPLOYEE
+WHERE JOB = 'SALESMAN'
+  AND SAL > (SELECT MAX(SAL) FROM EMPLOYEE WHERE JOB = 'CLERK');
+
+-- 4. Display the names of clerks who earn salary more than that of JAMES or less than that of SCOTT.
+SELECT ENAME, JOB, SAL
+FROM EMPLOYEE
+WHERE JOB = 'CLERK'
+  AND SAL > (SELECT SAL FROM EMPLOYEE WHERE ENAME = 'JAMES')
+  AND SAL < (SELECT SAL FROM EMPLOYEE WHERE ENAME = 'SCOTT');
+
+-- 5. Display the names of employees who earn a salary more than that of JAMES or greater than that of SCOTT.
+SELECT ENAME, JOB, SAL
+FROM EMPLOYEE
+WHERE SAL > (SELECT SAL FROM EMPLOYEE WHERE ENAME = 'JAMES')
+   OR SAL > (SELECT SAL FROM EMPLOYEE WHERE ENAME = 'SCOTT');
+
+-- 6. Display the names of the employees who earn highest salary in their respective departments.
+SELECT DEPTNO, EMPNO, ENAME, SAL
+FROM EMPLOYEE
+WHERE (DEPTNO, SAL) IN (
+  SELECT DEPTNO, MAX(SAL)
+  FROM EMPLOYEE
+  GROUP BY DEPTNO
+);
+
+-- 7. Display the names of employees who earn highest salaries in their respective job groups.
+SELECT JOB, EMPNO, ENAME, SAL
+FROM EMPLOYEE
+WHERE (JOB, SAL) IN (
+  SELECT JOB, MAX(SAL)
+  FROM EMPLOYEE
+  GROUP BY JOB
+);
+
+-- 8. Display the employee names who are working in accounting dept.
+SELECT EMPNO, ENAME, DEPTNO
+FROM EMPLOYEE
+WHERE DEPTNO = (
+  SELECT DEPTNO
+  FROM DEPARTMENT
+  WHERE DNAME = 'ACCOUNTING'
+);
+
+-- 9. Display the employee names who are working in Mumbai.
+UPDATE DEPARTMENT
+SET LOCATION = CASE
+  WHEN DEPTNO = 10 THEN 'DELHI'
+  WHEN DEPTNO = 20 THEN 'BANGALORE'
+  WHEN DEPTNO = 30 THEN 'MUMBAI'
+  ELSE 'PUNE'
+END;
+
+SELECT EMPNO, ENAME
+FROM EMPLOYEE
+WHERE DEPTNO = (
+  SELECT DEPTNO
+  FROM DEPARTMENT
+  WHERE LOCATION = 'MUMBAI'
+);
+
+-- 10. Display the job groups having total salary greater than the total salary for managers.
+SELECT JOB, SUM(SAL) AS TOTAL_SALARY
+FROM EMPLOYEE
+GROUP BY JOB
+HAVING SUM(SAL) > (
+  SELECT SUM(SAL)
+  FROM EMPLOYEE
+  WHERE JOB = 'MANAGER'
+);
+
+-- exp 10
+
+-- 1. Display the names of employees from department number 10 with salary greater than that of any employee working in other departments.
+SELECT ENAME
+FROM EMPLOYEE
+WHERE DEPTNO = 10
+  AND SAL > ANY (
+    SELECT SAL FROM EMPLOYEE WHERE DEPTNO <> 10
+  );
+
+-- 2. Display the names of employees from department number 10 with salary greater than that of all employees working in other departments.
+SELECT ENAME
+FROM EMPLOYEE
+WHERE DEPTNO = 10
+  AND SAL > ALL (
+    SELECT SAL FROM EMPLOYEE WHERE DEPTNO <> 10
+  );
+
+
+-- ques3
+SELECT E.ENAME, E.JOB, E.SAL, E.DEPTNO
+FROM EMPLOYEE E
+JOIN DEPARTMENT D ON E.DEPTNO = D.DEPTNO
+JOIN GRADE G ON E.SAL BETWEEN G.LOSAL AND G.HISAL
+WHERE D.DNAME = 'SALES' AND G.GRADE = 3;
+
+-- 4. Display those who are not managers and who are managers (anyone).
+-- Those who are not managers:
+SELECT E.EMPNO, E.ENAME
+FROM EMPLOYEE E
+WHERE E.EMPNO NOT IN (SELECT DISTINCT MGR FROM EMPLOYEE WHERE MGR IS NOT NULL);
+
+-- Those who are managers (anyone managed by at least one employee):
+SELECT DISTINCT E.EMPNO, E.ENAME
+FROM EMPLOYEE E
+WHERE E.EMPNO IN (SELECT DISTINCT MGR FROM EMPLOYEE WHERE MGR IS NOT NULL);
+
+-- 5. Display those employees whose manager name is JONES.
+SELECT E.EMPNO, E.ENAME, E.MGR, M.ENAME AS MANAGER_NAME
+FROM EMPLOYEE E
+JOIN EMPLOYEE M ON E.MGR = M.EMPNO
+WHERE M.ENAME = 'JONES';
+
+-- 6. Display ename who are working in sales dept.
+SELECT E.ENAME
+FROM EMPLOYEE E
+JOIN DEPARTMENT D ON E.DEPTNO = D.DEPTNO
+WHERE D.DNAME = 'SALES';
+
+-- 7. Display employee name, deptname, salary and comm. For those sal in between 2000 to 5000 while location is chicago.
+SELECT E.ENAME, D.DNAME, E.SAL, E.COMM
+FROM EMPLOYEE E
+JOIN DEPARTMENT D ON E.DEPTNO = D.DEPTNO
+WHERE E.SAL BETWEEN 2000 AND 5000
+  AND D.LOCATION = 'CHICAGO';
+
+-- 8. Display those employees whose salary greater than his manager salary.
+SELECT E.EMPNO, E.ENAME, E.SAL, M.ENAME AS MANAGER_NAME, M.SAL AS MANAGER_SAL
+FROM EMPLOYEE E
+JOIN EMPLOYEE M ON E.MGR = M.EMPNO
+WHERE E.SAL > M.SAL;
+
+-- 9. Display those employees who are working in the same dept where his manager is working.
+SELECT E.EMPNO, E.ENAME, E.DEPTNO, M.ENAME AS MANAGER_NAME, M.DEPTNO AS MANAGER_DEPTNO
+FROM EMPLOYEE E
+JOIN EMPLOYEE M ON E.MGR = M.EMPNO
+WHERE E.DEPTNO = M.DEPTNO;
+
+-- 10. Display grade and employees name for the dept no 10 or 30 but grade is not 4, while joined the company before 31-dec-82.
+SELECT G.GRADE, E.ENAME
+FROM EMPLOYEE E
+JOIN GRADE G ON E.SAL BETWEEN G.LOSAL AND G.HISAL
+WHERE (E.DEPTNO = 10 OR E.DEPTNO = 30)
+  AND G.GRADE <> 4
+  AND E.HIREDATE < DATE '1982-12-31';
+
+-- EXP 11
+
+-- 1. Delete those employees who joined before 31-DEC-82 and whose dept location is NEW YORK or CHICAGO.
+DELETE FROM EMPLOYEE
+WHERE HIREDATE < '1982-12-31'
+  AND DEPTNO IN (
+    SELECT DEPTNO
+    FROM DEPARTMENT
+    WHERE LOCATION IN ('NEW YORK', 'CHICAGO')
+  );
+
+-- 2. Display employee name, job, deptname, location for all managers.
+SELECT ENAME,
+       JOB,
+       (SELECT DNAME FROM DEPARTMENT D WHERE D.DEPTNO = E.DEPTNO) AS DNAME,
+       (SELECT LOCATION FROM DEPARTMENT D WHERE D.DEPTNO = E.DEPTNO) AS LOCATION
+FROM EMPLOYEE E
+WHERE JOB = 'MANAGER';
+
+-- 3. Display name and salary of FORD if his salary is equal to high salary of his grade.
+SELECT ENAME, SAL
+FROM EMPLOYEE
+WHERE ENAME = 'FORD'
+  AND SAL = (
+    SELECT HISAL
+    FROM GRADE
+    WHERE (
+      SELECT SAL
+      FROM EMPLOYEE
+      WHERE ENAME = 'FORD'
+    ) BETWEEN LOSAL AND HISAL
+  );
+
+-- 4. Find out the top 5 earners of company.
+SELECT EMPNO, ENAME, SAL
+FROM EMPLOYEE
+ORDER BY SAL DESC
+LIMIT 5;
+
+-- 5. Display the name of those employees who are getting highest salary.
+SELECT ENAME
+FROM EMPLOYEE
+WHERE SAL = (SELECT MAX(SAL) FROM EMPLOYEE);
+
+-- 6. Display those employees whose salary is equal to average of maximum and minimum.
+SELECT EMPNO, ENAME, SAL
+FROM EMPLOYEE
+WHERE SAL = (
+  SELECT (MAX(SAL) + MIN(SAL)) / 2
+  FROM EMPLOYEE
+);
+
+-- 7. Display dname where at least 3 are working and display only dname.
+SELECT DNAME
+FROM DEPARTMENT
+WHERE DEPTNO IN (
+  SELECT DEPTNO
+  FROM EMPLOYEE
+  GROUP BY DEPTNO
+  HAVING COUNT(*) >= 3
+);
+
+-- 8. Display names of managers whose salary is more than average salary of company.
+SELECT ENAME
+FROM EMPLOYEE
+WHERE JOB = 'MANAGER'
+  AND SAL > (SELECT AVG(SAL) FROM EMPLOYEE);
+
+-- 9. Display managers name whose salary is more than average salary of his employees.
+SELECT M.ENAME
+FROM EMPLOYEE M
+WHERE M.JOB = 'MANAGER'
+  AND M.EMPNO IN (SELECT DISTINCT MGR FROM EMPLOYEE WHERE MGR IS NOT NULL)
+  AND M.SAL > (
+    SELECT AVG(E.SAL)
+    FROM EMPLOYEE E
+    WHERE E.MGR = M.EMPNO
+  );
+
+-- 10. Display employee name, sal, comm and net pay for those employees whose net pay >= any other employee salary.
+SELECT ENAME,
+       SAL,
+       COMM,
+       (SAL + IFNULL(COMM, 0)) AS NET_PAY
+FROM EMPLOYEE E
+WHERE (SAL + IFNULL(COMM, 0)) >= ANY (
+  SELECT SAL 
+  FROM EMPLOYEE
+  WHERE EMPNO <> E.EMPNO
+);
+
+-- EXP 12
+
+-- 1. Display those employees whose salary is less than his manager but more than salary of any other managers.
+SELECT E.EMPNO, E.ENAME, E.SAL
+FROM EMPLOYEE E
+WHERE E.SAL < (
+    SELECT M.SAL
+    FROM EMPLOYEE M
+    WHERE M.EMPNO = E.MGR
+  )
+  AND E.SAL > ANY (
+    SELECT SAL
+    FROM EMPLOYEE
+    WHERE JOB = 'MANAGER'
+      AND EMPNO <> E.MGR
+  );
+
+-- 2. Find out the number of employees whose salary is greater than their manager salary.
+SELECT COUNT(*) AS EMP_COUNT
+FROM EMPLOYEE E
+WHERE E.SAL > (
+  SELECT M.SAL
+  FROM EMPLOYEE M
+  WHERE M.EMPNO = E.MGR
+);
+
+-- 3. Display those managers who are not working under president but they are working under any other manager.
+SELECT *
+FROM EMPLOYEE
+WHERE EMPNO IN (
+    SELECT DISTINCT MGR
+    FROM EMPLOYEE
+    WHERE MGR IS NOT NULL
+  )
+  AND MGR IS NOT NULL
+  AND MGR <> (
+    SELECT EMPNO
+    FROM EMPLOYEE
+    WHERE JOB = 'PRESIDENT'
+  );
+
+-- 4. Delete those department where no employee working.
+DELETE FROM DEPARTMENT
+WHERE DEPTNO NOT IN (
+  SELECT DISTINCT DEPTNO
+  FROM EMPLOYEE
+  WHERE DEPTNO IS NOT NULL
+);
+
+-- 5. Delete those records from emp table whose deptno not available in dept table.
+DELETE FROM EMPLOYEE
+WHERE DEPTNO NOT IN (
+  SELECT DEPTNO
+  FROM DEPARTMENT
+);
+
+-- 6. Display those earners whose salary is out of the grade available in sal grade table.
+SELECT E.EMPNO, E.ENAME, E.SAL
+FROM EMPLOYEE E
+WHERE NOT EXISTS (
+  SELECT 1
+  FROM GRADE G
+  WHERE E.SAL BETWEEN G.LOSAL AND G.HISAL
+);
+
+-- 7. Display employee name, sal, comm and whose net pay is greater than any other in the company.
+SELECT ENAME,
+       SAL,
+       COMM,
+       (SAL + IFNULL(COMM, 0)) AS NET_PAY
+FROM EMPLOYEE
+WHERE (SAL + IFNULL(COMM, 0)) = (
+  SELECT MAX(SAL + IFNULL(COMM, 0))
+  FROM EMPLOYEE
+);
+
+-- 8. Display those employees who are working in sales or research.
+SELECT EMPNO, ENAME, DEPTNO
+FROM EMPLOYEE
+WHERE DEPTNO IN (
+  SELECT DEPTNO
+  FROM DEPARTMENT
+  WHERE DNAME IN ('SALES', 'RESEARCH')
+);
+
+-- 9. Display the grade of JONES.
+SELECT GRADE
+FROM GRADE
+WHERE (
+  SELECT SAL
+  FROM EMPLOYEE
+  WHERE ENAME = 'JONES'
+) BETWEEN LOSAL AND HISAL;
+
+-- 10. Display the department name whose no of characters will be  equal to total no of employees in any other department.
+SELECT D1.DNAME
+FROM DEPARTMENT D1
+WHERE LENGTH(D1.DNAME) = ANY (
+  SELECT COUNT(*)
+  FROM EMPLOYEE E
+  WHERE E.DEPTNO <> D1.DEPTNO
+  GROUP BY E.DEPTNO
+);
+
+
+
+
+
 
 
 
